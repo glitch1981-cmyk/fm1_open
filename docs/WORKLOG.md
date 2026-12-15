@@ -1,0 +1,45 @@
+# Techno Workstation Git worklog
+
+Working repository: `glitch1981-cmyk/fm1_open`  
+Only working branch: `techno-workstation-v14`  
+Base: official `m-vave/fm1_open` V14 commit `4d266850f8a46bd5154a0d495c1f60317156c9f7`
+
+## Current state — 2026-12-15
+
+- The V14 source baseline and project rules are recorded.
+- Official LEAF is pinned as a submodule at `b15fafff98ee28f23dab41c7c6ea0eae2bc393be`; no LEAF fork or upstream modification.
+- V14 audio, panel, SDK boundary, storage allocation and LEAF source structure have been audited.
+- A first LEAF port smoke-test adapter is present. It initializes from the screen startup path, tests selected oscillator/noise/filter/smoother objects in control-task context and records pool usage. A low-level test tone hook exists but is disabled by default.
+- No PI32 firmware build, package build or physical FM-1 test has been completed. Do not treat the smoke-test source as verified runtime behavior.
+
+## Completed commits
+
+| Commit | Stage |
+| --- | --- |
+| `ce4fd548` | Establish project rules and the single working branch. |
+| `da0dbe0b` | Record the initial V14 and LEAF source audit. |
+| `59e122a2` | Pin official LEAF as a Git submodule; no fork. |
+| `4b0696f6` | Clarify the LEAF dependency and engine implications. |
+| `1b6c7cfc`, `40c62e22` | Map the full V14 user Flash allocation and correct the record-size description. |
+| `2ffe36bf`, `15d8c6e7` | Define the runtime boundary and preserve the integrity-protected V14 build script/manifest. |
+| `ddf66f86` | Add the initial LEAF application wrappers, license notices, startup smoke test and disabled test-signal hook. |
+
+## Fixed engineering constraints
+
+- Do not modify the official upstream repository.
+- Do not modify `sdk/Build.ps1`, `sdk/manifest.json` or the sealed native engine archive.
+- Keep all work on `techno-workstation-v14`.
+- Keep the V14 board DMA, panel, MIDI and storage services as the hardware foundation.
+- Use LEAF as the primary DSP library for the five universal Drum engines, Bass engine and shared FX; retain the official V14 DX7 engine for the Synth track.
+- Preserve the existing Flash allocation. Workstation project payload must fit the existing 4,064-byte project slot unless a storage redesign is explicitly approved.
+- Record every implementation stage and test result here. A source inspection, host check, PI32 build and physical FM-1 test are separate validation levels.
+
+## Open validation gates
+
+1. Build with the exact JieLi PI32v2 toolchain required by V14.
+2. Confirm the LEAF submodule is present in the source package and the wrapper files compile cleanly.
+3. Measure linked ROM, static SRAM, runtime heap, LEAF pool high-water mark and stack headroom.
+4. Confirm the actual physical sample rate and reconcile the 44,100/44,118 Hz declarations.
+5. Measure audio callback time/overruns under increasing LEAF load.
+6. Verify official DX7 PLAY-track note injection and MIDI queue latency/jitter.
+7. Test audio, panel, LED, display, storage recovery and MIDI on a physical FM-1.

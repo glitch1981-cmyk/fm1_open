@@ -35,6 +35,16 @@ To back up the independent voice library, read and export groups A–D separatel
 
 The eight sample slots share about 19.55 seconds of new sample storage. Existing larger banks remain readable; they may need to be backed up and reduced before writing the independent DX7 library.
 
+## Techno Workstation development
+
+This branch pins the official LEAF source as a Git submodule at `third_party/LEAF`. After cloning this branch, initialize the dependency before building:
+
+~~~powershell
+git submodule update --init --recursive
+~~~
+
+The V14 SDK build script and SDK manifest are integrity-protected and remain unchanged. LEAF is compiled through application wrapper translation units under `app/dsp/leaf_sources`. A local source archive used for distribution must include the contents of the pinned LEAF submodule; a plain GitHub source archive may omit them.
+
 ## Build
 
 Requires Windows x64, PowerShell, `curl.exe` and `tar.exe`. Firmware builds also require the [JieLi PI32v2 clang 4.0.1 r3 compiler](https://doc.zh-jieli.com/Tools/zh-cn/dev_tools/dev_env/jl_toolchain.html), with `bin/clang.exe` in its folder.

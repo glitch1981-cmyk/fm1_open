@@ -94,4 +94,4 @@ Source: official `spiricom/LEAF`, audited at `b15fafff98ee28f23dab41c7c6ea0eae2b
 - Physical FM-1 display/encoder/LED behavior under the proposed workstation UI.
 - Final storage allocation alongside existing V14 projects and samples.
 
-The official LEAF repository is pinned as a Git submodule at `third_party/LEAF`, commit `b15fafff98ee28f23dab41c7c6ea0eae2bc393be`. No LEAF source files have been copied or modified, and no firmware source has been changed by this audit.
+The official LEAF repository is pinned as a Git submodule at `third_party/LEAF`, commit `b15fafff98ee28f23dab41c7c6ea0eae2bc393be`. Upstream LEAF source files remain unmodified. A later implementation commit added application wrappers, a startup smoke-test adapter and a disabled-by-default audio test signal; this does not constitute a successful firmware build or hardware test.
