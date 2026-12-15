@@ -107,3 +107,8 @@ The existing V14 V4 project structure is retained: eight 64-step tracks and eigh
 - Separated the five-voice Drum engine from the shared audio-event consumer.
 - Added a central DSP block renderer so Drum and Bass engines can share one timestamped event queue and one Q23 mix point.
 - Current orchestrator dispatches Drum triggers and panic; Bass dispatch is added in the next stage.
+
+
+## DSP renderer CI correction
+
+- The first central-renderer CI attempts (#7 and #8) failed during the LEAF/Drum compile step. Source review found that the refactor had removed `fm1_block.h` while the Drum initializer still uses `FM1_SAMPLE_RATE`; the include is restored in this commit. The next Actions run must confirm the correction.

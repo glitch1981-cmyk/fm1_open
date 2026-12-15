@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-only WITH GPL-3.0-linking-exception */
 #include "techno_drum_engine.h"
 #include "leaf_adapter.h"
+#include "fm1_block.h"
 #include "techno_event_queue.h"
 #include "../../third_party/LEAF/leaf/leaf.h"
 
