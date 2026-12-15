@@ -22,6 +22,10 @@ Base: official `m-vave/fm1_open` V14 commit `4d266850f8a46bd5154a0d495c1f6031715
 | `4b0696f6` | Clarify the LEAF dependency and engine implications. |
 | `1b6c7cfc`, `40c62e22` | Map the full V14 user Flash allocation and correct the record-size description. |
 | `2ffe36bf`, `15d8c6e7` | Define the runtime boundary and preserve the integrity-protected V14 build script/manifest. |
+| `59e520d4` | Record LEAF submodule build instructions, startup smoke-test status and worklog. |
+| `467d9342` | Add a host smoke-test harness and workflow for the pinned LEAF adapter; no workflow result yet. |
+| `85ce821f` | Map the 5 Drum + Bass + DX7 Synth + MIDI tracks onto the existing V14 V4 project payload. |
+| `7001a882` | Add the bounded SPSC event queue and rendered-frame clock foundation. |
 | `ddf66f86` | Add the initial LEAF application wrappers, license notices, startup smoke test and disabled test-signal hook. |
 | `467d9342` | Add a host smoke-test harness and workflow for the pinned LEAF adapter; no workflow result yet. |
 
