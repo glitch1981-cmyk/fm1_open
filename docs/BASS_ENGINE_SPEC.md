@@ -68,3 +68,8 @@ V14 `preset.volume` remains the track fader. The DX7 track's native preset data 
 - Verify slide/tie continuity and accent response at high tempo.
 - Measure worst-case render time with all five Drum engines active.
 - Confirm no clicks on note changes, filter sweeps or parameter updates.
+
+
+## Implementation status
+
+The first LEAF Bass voice is now integrated into the shared DSP renderer. It includes pulse/saw/triangle selection, diode/ladder/SVF filtering, note-on/off, accent, slide/glide, LFO targets, sub/noise layers and overdrive. The host smoke test exercises note-on, slide and note-off events. Exact 303 tuning and target CPU headroom still require listening and FM-1 measurements.

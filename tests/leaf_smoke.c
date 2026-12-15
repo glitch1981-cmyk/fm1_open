@@ -1,6 +1,7 @@
 #include "dsp/leaf_adapter.h"
 #include "dsp/techno_dsp.h"
 #include "dsp/techno_drum_engine.h"
+#include "dsp/techno_bass_engine.h"
 #include "dsp/techno_event_queue.h"
 #include "fm1_block.h"
 
@@ -34,17 +35,23 @@ int main(void)
         techno_drum_engine_default_params(params);
         params[0] = (uint8_t)track;
         if (techno_drum_engine_set_params(track, params) != 0) return 4;
-
-        struct techno_event event = {
-            .frame = track * 24U,
-            .type = TECHNO_EVENT_DRUM_TRIGGER,
-            .track = (uint8_t)track,
-            .note = 0U,
-            .velocity = 112U,
-            .flags = (uint8_t)(track == 0U ? TECHNO_EVENT_ACCENT : 0U)
-        };
-        if (techno_event_queue_push(&techno_audio_event_queue, &event) != 1) return 5;
     }
+    uint8_t bass_params[TECHNO_BASS_PARAM_BYTES];
+    techno_bass_engine_default_params(bass_params);
+    if (techno_bass_engine_set_params(bass_params) != 0) return 5;
+
+    const struct techno_event events[] = {
+        {.frame=0U,   .type=TECHNO_EVENT_DRUM_TRIGGER, .track=0U, .velocity=112U, .flags=TECHNO_EVENT_ACCENT},
+        {.frame=16U,  .type=TECHNO_EVENT_BASS_NOTE_ON, .track=TECHNO_TRACK_BASS, .note=36U, .velocity=110U},
+        {.frame=24U,  .type=TECHNO_EVENT_DRUM_TRIGGER, .track=1U, .velocity=112U},
+        {.frame=48U,  .type=TECHNO_EVENT_DRUM_TRIGGER, .track=2U, .velocity=112U},
+        {.frame=64U,  .type=TECHNO_EVENT_BASS_NOTE_ON, .track=TECHNO_TRACK_BASS, .note=43U, .velocity=100U, .flags=TECHNO_EVENT_SLIDE},
+        {.frame=72U,  .type=TECHNO_EVENT_DRUM_TRIGGER, .track=3U, .velocity=112U},
+        {.frame=96U,  .type=TECHNO_EVENT_DRUM_TRIGGER, .track=4U, .velocity=112U},
+        {.frame=112U, .type=TECHNO_EVENT_BASS_NOTE_OFF, .track=TECHNO_TRACK_BASS}
+    };
+    for (unsigned i = 0; i < sizeof(events) / sizeof(events[0]); ++i)
+        if (techno_event_queue_push(&techno_audio_event_queue, &events[i]) != 1) return 6;
 
     int32_t block[FM1_BLOCK_WORDS] = {0};
     techno_dsp_render_q23(block, FM1_BLOCK_FRAMES, 0U);
@@ -57,7 +64,7 @@ int main(void)
     }
     if (!peak || peak >= 2000000000LL) {
         fprintf(stderr, "Drum render produced invalid output: %lld\n", (long long)peak);
-        return 6;
+        return 7;
     }
 
     uint32_t pending = 0, dropped = 0;
@@ -65,7 +72,7 @@ int main(void)
     if (pending != 0U || dropped != 0U) {
         fprintf(stderr, "Event queue not drained cleanly: pending=%u dropped=%u\n",
                 pending, dropped);
-        return 7;
+        return 8;
     }
 
     printf("LEAF %s + five Drum engines: pool %u/%u bytes, Q23 peak %lld\n",

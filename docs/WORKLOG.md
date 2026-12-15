@@ -112,3 +112,10 @@ The existing V14 V4 project structure is retained: eight 64-step tracks and eigh
 ## DSP renderer CI correction
 
 - The first central-renderer CI attempts (#7 and #8) failed during the LEAF/Drum compile step. Source review found that the refactor had removed `fm1_block.h` while the Drum initializer still uses `FM1_SAMPLE_RATE`; the include is restored in this commit. The next Actions run must confirm the correction.
+
+
+## LEAF Bass Engine implementation
+
+- Added one monophonic Bass voice with pulse/saw/triangle oscillator modes, diode/ladder/SVF filter selection, sub/noise layers, accent, slide/glide, LFO targets and overdrive.
+- Extended the central DSP event consumer to dispatch timestamped Bass note-on/off events alongside the five Drum tracks.
+- Host smoke test now exercises five Drum models plus Bass note, slide and note-off events. PI32 build and hardware validation remain pending.
