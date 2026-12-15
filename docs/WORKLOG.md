@@ -81,3 +81,9 @@ The existing V14 V4 project structure is retained: eight 64-step tracks and eigh
 - Added noise-colour shaping, pulse phase reset, ring modulation in Hybrid mode and explicit output routing modes.
 - Reduced audio-block queue polling to one cached head event when no event is due; filter coefficient updates are skipped for inactive voices.
 - The host smoke test now checks the five-engine mix and reports the post-initialization LEAF pool high-water value. It still has no executed CI or FM-1 result.
+
+
+## Drum host test correction
+
+- Corrected the smoke test to report the post-Drum pool high-water value, verify all five model triggers are consumed and reject invalid output ranges.
+- Updated the block-start filter application so parameter changes also update filter type for already-active voices.

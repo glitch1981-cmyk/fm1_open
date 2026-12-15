@@ -418,16 +418,20 @@ void techno_drum_engine_render_q23(int32_t *output, unsigned frames,
 
     for (unsigned track = 0; track < TECHNO_DRUM_TRACKS; ++track) {
         struct drum_voice *voice = &voices[track];
+        uint8_t changed = 0U;
         if (voice->pending_valid) {
             drum_barrier();
             voice->active_params = voice->pending_params;
             voice->pending_valid = 0U;
+            changed = 1U;
         }
         const struct drum_params *p = &voice->params[voice->active_params];
-        if (voice->active) {
-            Lfloat cutoff = p->cutoff_hz * (1.0f + voice->filter_env * p->filter_env_amount);
+        if (voice->active || changed) {
+            Lfloat env = voice->active ? voice->filter_env : 0.0f;
+            Lfloat cutoff = p->cutoff_hz * (1.0f + env * p->filter_env_amount);
             if (cutoff < 20.0f) cutoff = 20.0f;
             if (cutoff > 18000.0f) cutoff = 18000.0f;
+            tSVF_setFilterType(voice->filter, map_filter_type(p->filter_type));
             tSVF_setFreqAndQ(voice->filter, cutoff, p->resonance);
         }
     }
