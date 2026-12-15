@@ -49,3 +49,8 @@ The initial 32-byte universal Drum parameter map is in `docs/DRUM_ENGINE_SPEC.md
 3. Confirm project application does not overwrite the custom data or change the device/session track roles.
 4. Add explicit migration/default initialization for projects without TWS1; never assume arbitrary V14 projects are already workstation projects.
 5. Keep the payload at exactly the V14 V4 size. Do not change `struct groove_project`, `GROOVE_PROJECT_BYTES`, the project sector layout or sample/library/tuning offsets without an approved storage redesign.
+
+
+## Sequencer integration
+
+The custom compiler reads V14 step cells and transport state for tracks 1–6. The official DX7 Synth and MIDI tracks remain on the native V14 sequencer/MIDI path; see `docs/SEQUENCER_INTEGRATION.md` for timing, role and event-ownership rules.

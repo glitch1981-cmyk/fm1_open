@@ -126,3 +126,10 @@ The existing V14 V4 project structure is retained: eight 64-step tracks and eigh
 - GitHub Actions run [#9](https://github.com/glitch1981-cmyk/fm1_open/actions/runs/49494219262) passed at `088a156c` after the renderer split and sample-rate include correction.
 - Runs #7 and #8 failed at the compile step during that refactor; the missing declarations and sample-rate include were corrected before run #9.
 - The Bass engine was added after run #9. Its combined Drum+Bass host validation is pending the next workflow run.
+
+
+## Drum + Bass host validation
+
+- GitHub Actions run [#10](https://github.com/glitch1981-cmyk/fm1_open/actions/runs/49494402390) passed at `a0c820a0` with the five Drum models, Bass note-on/slide/note-off events and shared DSP renderer.
+- GitHub Actions run [#11](https://github.com/glitch1981-cmyk/fm1_open/actions/runs/49494487767) also passed at `015872d9` after the test output/documentation update.
+- Both are host GCC tests. Neither is a PI32 firmware build or FM-1 hardware validation.
