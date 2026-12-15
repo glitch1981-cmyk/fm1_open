@@ -4,6 +4,7 @@
 #include "fm1_engine_control.h"
 #include "audio_output.h"
 #include "dsp/leaf_adapter.h"
+#include "dsp/techno_clock.h"
 #include <string.h>
 
 #define DMA_ALIGNED __attribute__((aligned(32)))
@@ -47,6 +48,7 @@ FM1_AUDIO_CODE __attribute__((interrupt(""))) void fm1_audio_irq(void)
     }
     techno_leaf_render_test(rendered, FM1_BLOCK_FRAMES);
     fm1_output_mix(rendered);
+    techno_audio_clock_advance(FM1_BLOCK_FRAMES);
     uint32_t flags = fm1_audio_irq_save();
     if (fm1_audio_half_owned(half) &&
         elapsed(start, FM1_AUDIO_TIMER_COUNT) < block_ticks - (block_ticks >> 3)) {

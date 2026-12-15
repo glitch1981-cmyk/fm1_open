@@ -54,7 +54,7 @@ This path is not yet proven sample-accurate. Measure queue-to-audio latency and 
 - Bass mode follows the 303-style note workflow: pitch, gate, accent, slide/tie and rests.
 - Synth mode sends note/velocity/gate/chord events to the official DX7 PLAY track; support sustained notes and multi-bar lengths.
 - MIDI mode sends timestamped-by-scheduler events to the selected output ports using the V14 control-task MIDI queues.
-- LEAF Drum/Bass events use a bounded single-producer/single-consumer queue with absolute audio-frame timestamps. The control task is the sole producer; the audio ISR is the sole consumer. Overflow is counted and must fail safely (never block).
+- LEAF Drum/Bass events use a bounded 64-entry single-producer/single-consumer queue with absolute audio-frame timestamps. The queue and 32-bit rendered-frame clock are now implemented; the audio clock advances only after a rendered block, and queue overflow is counted without blocking. The event consumer/engine dispatch is the next implementation stage.
 - DX7 and external MIDI messages use their documented control-task APIs and therefore require a measured lookahead/block-quantization policy.
 
 ## UI boundary

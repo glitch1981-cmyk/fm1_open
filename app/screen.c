@@ -3,6 +3,7 @@
 #include "fm_patch.h"
 #include "version.h"
 #include "dsp/leaf_adapter.h"
+#include "dsp/techno_event_queue.h"
 #include "fm1_engine_control.h"
 #include <string.h>
 enum {
@@ -1823,6 +1824,7 @@ void groove_screen_init(void)
     memset(encoder_direction, 0, sizeof encoder_direction);
     memset(encoder_speed, 0, sizeof encoder_speed);
     fm1_controls_init();
+    techno_event_queue_init(&techno_audio_event_queue);
     if (techno_leaf_init(FM1_SAMPLE_RATE) != 0) {
         notice = "LEAF INIT FAILED";
         notice_until = fm1_millis() + 3000U;

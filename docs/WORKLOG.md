@@ -49,3 +49,10 @@ Base: official `m-vave/fm1_open` V14 commit `4d266850f8a46bd5154a0d495c1f6031715
 ## Project storage decision
 
 The existing V14 V4 project structure is retained: eight 64-step tracks and eight 210-byte parameter payloads fit the approved workstation topology. Track mapping and the TWS1 marker proposal are documented in `docs/PROJECT_DATA_MAP.md`. The marker and custom field ranges remain validation gates because the project validator is in the sealed SDK.
+
+
+## Scheduler foundation
+
+- Added a fixed 64-entry SPSC event queue with absolute frame timestamps, FIFO ordering, wrap-safe frame comparison and overflow accounting.
+- Added a 32-bit rendered-frame clock. It advances by 128 frames after a successful audio block and pauses when the audio callback exits through its mute gate.
+- Added host tests for queue fill/overflow/refill/FIFO wrap and audio-frame counter wrap. The GitHub Actions workflow now includes this test, but no workflow run result is available yet.

@@ -29,3 +29,11 @@ jobs:
             -Wl,--gc-sections -lm -o build/leaf-host/leaf-smoke
       - name: Run LEAF smoke test
         run: build/leaf-host/leaf-smoke
+
+      - name: Compile scheduler queue smoke test
+        run: |
+          gcc -std=c11 -O2 -Wall -Wextra -I app \
+            tests/scheduler_smoke.c app/dsp/techno_event_queue.c app/dsp/techno_clock.c \
+            -o build/scheduler-smoke
+      - name: Run scheduler queue smoke test
+        run: build/scheduler-smoke
