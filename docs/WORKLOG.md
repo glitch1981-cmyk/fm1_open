@@ -26,6 +26,7 @@ Base: official `m-vave/fm1_open` V14 commit `4d266850f8a46bd5154a0d495c1f6031715
 | `467d9342` | Add a host smoke-test harness and workflow for the pinned LEAF adapter; no workflow result yet. |
 | `85ce821f` | Map the 5 Drum + Bass + DX7 Synth + MIDI tracks onto the existing V14 V4 project payload. |
 | `7001a882` | Add the bounded SPSC event queue and rendered-frame clock foundation. |
+| `f0cd6a63` | Record the scheduler foundation and update the Git worklog. |
 | `ddf66f86` | Add the initial LEAF application wrappers, license notices, startup smoke test and disabled test-signal hook. |
 | `467d9342` | Add a host smoke-test harness and workflow for the pinned LEAF adapter; no workflow result yet. |
 
@@ -60,3 +61,8 @@ The existing V14 V4 project structure is retained: eight 64-step tracks and eigh
 - Added a fixed 64-entry SPSC event queue with absolute frame timestamps, FIFO ordering, wrap-safe frame comparison and overflow accounting.
 - Added a 32-bit rendered-frame clock. It advances by 128 frames after a successful audio block and pauses when the audio callback exits through its mute gate.
 - Added host tests for queue fill/overflow/refill/FIFO wrap and audio-frame counter wrap. The GitHub Actions workflow now includes this test, but no workflow run result is available yet.
+
+
+## Sound-engine specification stage
+
+- Drafted the common 32-control universal Drum schema, 303-style LEAF Bass schema and shared FX bus candidate inventory. These are implementation specifications, not yet validated DSP behavior or final CPU/resource measurements.

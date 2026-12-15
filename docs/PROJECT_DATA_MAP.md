@@ -34,6 +34,8 @@ Use `groove_project_scratch()` only in control-task context to access the workin
 
 ## Per-track and global parameters
 
+The initial 32-byte universal Drum parameter map is in `docs/DRUM_ENGINE_SPEC.md`; the Bass parameter map is in `docs/BASS_ENGINE_SPEC.md`; shared effects are specified in `docs/FX_BUS_SPEC.md`.
+
 - Tracks 1–5: store LEAF Drum parameters in their `preset.data[210]` areas. Keep every stored byte within the range accepted by the V14 validator (initially 0–127).
 - Track 6: store LEAF Bass parameters in `preset.data[210]`; keep source type as valid `GROOVE_303` placeholder and native role OFF.
 - Track 7: preserve DX7 program, controls, patch and voice-library semantics. Do not repurpose its native DX7 data bytes.
