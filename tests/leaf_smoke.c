@@ -17,7 +17,7 @@ int main(void)
     }
 
     if (techno_dsp_init() != 0) {
-        fprintf(stderr, "Drum engine init failed; LEAF pool %u/%u\n",
+        fprintf(stderr, "DSP init failed; LEAF pool %u/%u\n",
                 techno_leaf_pool_used(), techno_leaf_pool_size());
         return 2;
     }
@@ -75,7 +75,7 @@ int main(void)
         return 8;
     }
 
-    printf("LEAF %s + five Drum engines: pool %u/%u bytes, Q23 peak %lld\n",
+    printf("LEAF %s + five Drum engines and Bass: pool %u/%u bytes, Q23 peak %lld\n",
            techno_leaf_revision(), used, size, (long long)peak);
     return 0;
 }

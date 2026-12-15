@@ -119,3 +119,10 @@ The existing V14 V4 project structure is retained: eight 64-step tracks and eigh
 - Added one monophonic Bass voice with pulse/saw/triangle oscillator modes, diode/ladder/SVF filter selection, sub/noise layers, accent, slide/glide, LFO targets and overdrive.
 - Extended the central DSP event consumer to dispatch timestamped Bass note-on/off events alongside the five Drum tracks.
 - Host smoke test now exercises five Drum models plus Bass note, slide and note-off events. PI32 build and hardware validation remain pending.
+
+
+## Central renderer host validation
+
+- GitHub Actions run [#9](https://github.com/glitch1981-cmyk/fm1_open/actions/runs/49494219262) passed at `088a156c` after the renderer split and sample-rate include correction.
+- Runs #7 and #8 failed at the compile step during that refactor; the missing declarations and sample-rate include were corrected before run #9.
+- The Bass engine was added after run #9. Its combined Drum+Bass host validation is pending the next workflow run.
