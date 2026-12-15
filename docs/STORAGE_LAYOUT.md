@@ -25,7 +25,7 @@ Verified constants in `app/instrument.h`:
 - `GROOVE_LIBRARY_OFFSET = GROOVE_TUNING_OFFSET - 4 * 4096`
 - `GROOVE_SAMPLE_LIMIT = GROOVE_LIBRARY_OFFSET - GROOVE_SAMPLE_OFFSET`
 
-The project manager in `app/project.c` uses one sector per project plus the shared staging sector. A project record is exactly 4,096 bytes: 32-byte header, 4,064-byte project payload and device settings where applicable. Writes are staged, CRC-checked and committed before the destination record is replaced. The sample bank has its own header/CRC/commit protocol. The library and tuning areas have independent storage logic.
+The project manager in `app/project.c` uses one sector per project plus the shared staging sector. A project record is exactly 4,096 bytes: 20-byte header, 4,064-byte project payload and 12-byte device-settings area. Writes are staged, CRC-checked and committed before the destination record is replaced. The sample bank has its own header/CRC/commit protocol. The library and tuning areas have independent storage logic.
 
 ## Consequence for the workstation
 
