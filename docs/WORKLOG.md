@@ -133,3 +133,11 @@ The existing V14 V4 project structure is retained: eight 64-step tracks and eigh
 - GitHub Actions run [#10](https://github.com/glitch1981-cmyk/fm1_open/actions/runs/49494402390) passed at `a0c820a0` with the five Drum models, Bass note-on/slide/note-off events and shared DSP renderer.
 - GitHub Actions run [#11](https://github.com/glitch1981-cmyk/fm1_open/actions/runs/49494487767) also passed at `015872d9` after the test output/documentation update.
 - Both are host GCC tests. Neither is a PI32 firmware build or FM-1 hardware validation.
+
+
+## Sequencer source audit — 2026-12-15
+
+- Reviewed the current V14 public instrument contract, screen control loop, audio IRQ integration, and MIDI router.
+- Verified that V14 exposes track role NORMAL/PLAY/OFF, transport view, step read, step-setting and sequence-options APIs. The audio block remains 128 frames and LEAF is mixed after the official engine render.
+- Important correction: the event compiler described in the initial integration contract is still pending. The sealed native engine owns the implementation of step settings and timing; public headers do not provide numeric setting IDs or a sample-accurate step-boundary callback. Do not implement a polling approximation and label it sample-accurate.
+- Next: map setting IDs and exact transport timing using official V14 UI/control behavior, then add a bounded control-task compiler and test its phase/latency. Only after that enable the six custom tracks with native roles OFF.
