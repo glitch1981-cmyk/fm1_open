@@ -31,7 +31,7 @@ The project manager in `app/project.c` uses one sector per project plus the shar
 
 Do not allocate a new raw Flash range on top of the existing map. Doing so would overlap projects, samples, the voice library or tuning data.
 
-Preferred direction for the current workstation scope: keep the existing sector allocation and design a versioned workstation project payload that fits within the existing 4,064-byte project slot, reusing the existing staging/CRC/commit discipline. This can preserve the sample bank, voice library and tuning storage. The payload schema and migration path must be designed before changing `app/project.c` or the project ABI.
+Preferred direction: keep the existing V14 V4 project ABI and use its 4,064-byte payload for workstation state. The current structure already contains eight 64-step tracks, eight 223-byte presets with 210 data bytes each, sequence options and parameter locks. A detailed track/field map is recorded in `docs/PROJECT_DATA_MAP.md`. This reuses the existing project manager and staging/CRC/commit discipline while preserving sample, voice-library and tuning storage. The custom marker and parameter interpretation must pass the sealed SDK validator and save/load tests before relying on them.
 
 If the required project state cannot fit in 4,064 bytes, stop and redesign the storage map explicitly; do not silently reduce sample/library capacity or overwrite existing user data.
 

@@ -10,7 +10,7 @@ Base: official `m-vave/fm1_open` V14 commit `4d266850f8a46bd5154a0d495c1f6031715
 - Official LEAF is pinned as a submodule at `b15fafff98ee28f23dab41c7c6ea0eae2bc393be`; no LEAF fork or upstream modification.
 - V14 audio, panel, SDK boundary, storage allocation and LEAF source structure have been audited.
 - A first LEAF port smoke-test adapter is present. It initializes from the screen startup path, tests selected oscillator/noise/filter/smoother objects in control-task context and records pool usage. A low-level test tone hook exists but is disabled by default.
-- No PI32 firmware build, package build or physical FM-1 test has been completed. Do not treat the smoke-test source as verified runtime behavior.
+- A host smoke-test source and GitHub Actions workflow are committed. GitHub currently returns no workflow-run result for this branch, so the host test has not been executed. No PI32 firmware build, package build or physical FM-1 test has been completed. Do not treat the smoke-test source as verified runtime behavior.
 
 ## Completed commits
 
@@ -23,6 +23,7 @@ Base: official `m-vave/fm1_open` V14 commit `4d266850f8a46bd5154a0d495c1f6031715
 | `1b6c7cfc`, `40c62e22` | Map the full V14 user Flash allocation and correct the record-size description. |
 | `2ffe36bf`, `15d8c6e7` | Define the runtime boundary and preserve the integrity-protected V14 build script/manifest. |
 | `ddf66f86` | Add the initial LEAF application wrappers, license notices, startup smoke test and disabled test-signal hook. |
+| `467d9342` | Add a host smoke-test harness and workflow for the pinned LEAF adapter; no workflow result yet. |
 
 ## Fixed engineering constraints
 
@@ -43,3 +44,8 @@ Base: official `m-vave/fm1_open` V14 commit `4d266850f8a46bd5154a0d495c1f6031715
 5. Measure audio callback time/overruns under increasing LEAF load.
 6. Verify official DX7 PLAY-track note injection and MIDI queue latency/jitter.
 7. Test audio, panel, LED, display, storage recovery and MIDI on a physical FM-1.
+
+
+## Project storage decision
+
+The existing V14 V4 project structure is retained: eight 64-step tracks and eight 210-byte parameter payloads fit the approved workstation topology. Track mapping and the TWS1 marker proposal are documented in `docs/PROJECT_DATA_MAP.md`. The marker and custom field ranges remain validation gates because the project validator is in the sealed SDK.

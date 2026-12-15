@@ -4,11 +4,10 @@ Status: implementation boundary derived from the V14 source audit; hardware timi
 
 ## Product topology
 
-- Five independent universal Drum engines. All five tracks use the same configurable engine architecture; they are not permanently assigned to kick, snare, hat, tom or percussion.
-- One monophonic Bass engine, with a 303-style performance mode (accent, slide/tie, gate and resonant filter) while keeping the oscillator/filter architecture configurable.
-- One Synth track using the official V14 DX7 engine and its existing voice library.
-- One shared event clock/scheduler, mixer and shared FX bus.
-- MIDI input/output is available to the sequencer and live performance path; it is not a reason to add an extra fixed sound engine.
+- Project track mapping: tracks 1–5 are the five independent universal Drum engines; track 6 is the LEAF Bass engine; track 7 is the official V14 DX7 Synth; track 8 is the MIDI sequence/output track.
+- All five Drum tracks use the same configurable engine architecture; they are not permanently assigned to kick, snare, hat, tom or percussion.
+- The Bass engine has a 303-style performance mode (accent, slide/tie, gate and resonant filter) while keeping the oscillator/filter architecture configurable.
+- One shared event clock/scheduler, mixer and shared FX bus. MIDI input remains available for live performance.
 
 ## Audio integration boundary
 
@@ -66,7 +65,7 @@ The UI will present the five Drum tracks, Bass, DX7 Synth, shared FX and sequenc
 
 ## Persistent projects
 
-Keep the existing V14 Flash allocation intact. Store workstation projects in the existing 16 project slots, with a versioned payload no larger than 4,064 bytes and the existing staging/CRC/commit discipline. Do not claim any extra raw Flash range. Preserve the sample bank, voice library and tuning areas unless the user explicitly approves a storage redesign.
+Keep the existing V14 Flash allocation and V4 project ABI intact. The current `struct groove_project` already provides eight 64-step tracks, eight 223-byte per-track presets (each with 210 data bytes), sequence options and parameter locks in its 4,064-byte payload. Use that existing payload and the current `groove_project_scratch/save_slot/load_slot` APIs; do not create a second raw Flash store. A TWS1 marker in the reserved MIDI-track data area will identify the workstation layout, subject to validation against the sealed project validator. Preserve the sample bank, DX7 voice library and tuning areas.
 
 ## Validation gates before claiming a working firmware
 
