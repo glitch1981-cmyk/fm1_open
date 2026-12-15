@@ -56,7 +56,7 @@ UI design should use the existing public API and the asynchronous display path f
 
 ## Flash/storage constraints — verified from API/build
 
-File: `sdk/include/fm1.h`, `sdk/config/layout.h` and `sdk/Build.ps1`.
+Files: `sdk/include/fm1.h` and `sdk/Build.ps1` (the build script supplies the fixed partition size).
 
 - The V14 user Flash partition is 536,576 bytes (131 x 4,096-byte sectors).
 - The SDK explicitly warns that the same partition is already used by the instrument's projects and samples; it is not additional free storage.
@@ -72,7 +72,7 @@ Source: official `spiricom/LEAF`, audited at `b15fafff98ee28f23dab41c7c6ea0eae2b
 - LEAF objects allocate their internal state from a caller-provided memory pool during object initialization. The normal configuration uses the pool allocator; `LEAF_USE_DYNAMIC_ALLOCATION` is not enabled in the upstream configuration. Object creation/freeing must therefore happen in setup/control context, never in the audio ISR.
 - LEAF's current default configuration enables several table families (oversampling, filter tangent, ADSR, sine, triangle, square, sawtooth and minBLEP). The upstream `leaf-tables.c` source is about 4.36 MB. We must audit actual table dependencies and disable unused table families rather than importing the default table payload blindly.
 - The upstream CMake project requests CMake 3.26 and builds a shared library for desktop use. That CMake project is not the FM-1 build system; V14 uses its own PI32v2 build script. LEAF source files must be compiled through the V14 toolchain with a deliberate source/include list.
-- Upstream repository license is MIT. The LEAF mempool implementation also carries a BSD-style notice in its source/header; preserve all relevant notices when vendoring or packaging.
+- LEAF includes dedicated 808 kick, snare, hi-hat and cowbell models, but these are individual fixed models, not a complete universal drum-track architecture. The workstation's five tracks should remain configurable synthesis engines built from reusable primitives; LEAF's 808 models can be evaluated as optional building blocks, not assigned as fixed track identities.\n- Upstream repository license is MIT. The LEAF mempool implementation also carries a BSD-style notice in its source/header; preserve all relevant notices when vendoring or packaging.
 
 ## Initial integration constraints
 
@@ -94,4 +94,4 @@ Source: official `spiricom/LEAF`, audited at `b15fafff98ee28f23dab41c7c6ea0eae2b
 - Physical FM-1 display/encoder/LED behavior under the proposed workstation UI.
 - Final storage allocation alongside existing V14 projects and samples.
 
-No LEAF source has been copied into this repository and no firmware source has been changed by this audit.
+The official LEAF repository is pinned as a Git submodule at `third_party/LEAF`, commit `b15fafff98ee28f23dab41c7c6ea0eae2bc393be`. No LEAF source files have been copied or modified, and no firmware source has been changed by this audit.
