@@ -1,5 +1,6 @@
 #include "dsp/leaf_adapter.h"
 #include "dsp/techno_dsp.h"
+#include "dsp/techno_drum_engine.h"
 #include "dsp/techno_event_queue.h"
 #include "fm1_block.h"
 
