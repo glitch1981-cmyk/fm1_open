@@ -10,7 +10,7 @@ Base: official `m-vave/fm1_open` V14 commit `4d266850f8a46bd5154a0d495c1f6031715
 - Official LEAF is pinned as a submodule at `b15fafff98ee28f23dab41c7c6ea0eae2bc393be`; no LEAF fork or upstream modification.
 - V14 audio, panel, SDK boundary, storage allocation and LEAF source structure have been audited.
 - A first LEAF port smoke-test adapter is present. It initializes from the screen startup path, tests selected oscillator/noise/filter/smoother objects in control-task context and records pool usage. A low-level test tone hook exists but is disabled by default.
-- A host smoke-test source and GitHub Actions workflow are committed. GitHub currently returns no workflow-run result for this branch, so the host test has not been executed. No PI32 firmware build, package build or physical FM-1 test has been completed. Do not treat the smoke-test source as verified runtime behavior.
+- A host smoke-test source and GitHub Actions workflow are committed. GitHub Actions run #6 passed on commit `ba7f2663`; it compiled the pinned LEAF adapter and five Drum engines, ran their host smoke test, compiled the scheduler queue test and ran it. This is host-GCC validation only, not a PI32 firmware build or FM-1 hardware test. No PI32 firmware build, package build or physical FM-1 test has been completed. Do not treat the smoke-test source as verified runtime behavior.
 
 ## Completed commits
 
@@ -60,7 +60,7 @@ The existing V14 V4 project structure is retained: eight 64-step tracks and eigh
 
 - Added a fixed 64-entry SPSC event queue with absolute frame timestamps, FIFO ordering, wrap-safe frame comparison and overflow accounting.
 - Added a 32-bit rendered-frame clock. It advances by 128 frames after a successful audio block and pauses when the audio callback exits through its mute gate.
-- Added host tests for queue fill/overflow/refill/FIFO wrap and audio-frame counter wrap. The GitHub Actions workflow now includes this test, but no workflow run result is available yet.
+- Added host tests for queue fill/overflow/refill/FIFO wrap and audio-frame counter wrap. The GitHub Actions workflow now includes this test, and GitHub Actions run #6 completed successfully.
 
 
 ## Sound-engine specification stage
@@ -72,7 +72,7 @@ The existing V14 V4 project structure is retained: eight 64-step tracks and eigh
 
 - Added five identical, independent LEAF Drum engine instances with selectable model families and a common 32-byte 0–127 parameter contract.
 - Connected the audio-frame event queue to the Drum renderer; timestamped triggers are applied at their sample offset inside the 128-frame block.
-- Added a host smoke-test path for five simultaneous Drum tracks. This source test is not yet executed by CI or verified on FM-1 hardware.
+- Added a host smoke-test path for five simultaneous Drum tracks. The host smoke run #6 passed; PI32 firmware compilation and FM-1 hardware behavior remain unverified.
 - Increased the provisional LEAF object pool to 8 KiB. The measured high-water value must come from the host smoke output and then the target link/runtime measurements; this is not a final memory budget.
 
 
@@ -80,7 +80,7 @@ The existing V14 V4 project structure is retained: eight 64-step tracks and eigh
 
 - Added noise-colour shaping, pulse phase reset, ring modulation in Hybrid mode and explicit output routing modes.
 - Reduced audio-block queue polling to one cached head event when no event is due; filter coefficient updates are skipped for inactive voices.
-- The host smoke test now checks the five-engine mix and reports the post-initialization LEAF pool high-water value. It still has no executed CI or FM-1 result.
+- The host smoke test now checks the five-engine mix and reports the post-initialization LEAF pool high-water value. GitHub Actions run #6 passed; FM-1 hardware behavior remains unverified.
 
 
 ## Drum host test correction
@@ -93,3 +93,10 @@ The existing V14 V4 project structure is retained: eight 64-step tracks and eigh
 
 - Applied the noise-colour stage consistently across the FM model.
 - Kept the per-track gain smoother running while voices are idle and reset its target on panic, avoiding stale gain state on the next trigger.
+
+
+## Host validation result
+
+- GitHub Actions run [#6](https://github.com/glitch1981-cmyk/fm1_open/actions/runs/49493641688) completed with `success` at `ba7f2663`.
+- Passed: LEAF adapter compile, five-Drum-engine host render smoke test, scheduler queue compile and FIFO/overflow/wrap/frame-clock smoke test.
+- Scope: Ubuntu host GCC only. It does not prove PI32 toolchain compatibility, real-time deadline headroom, final SRAM/ROM usage or actual FM-1 audio output.
