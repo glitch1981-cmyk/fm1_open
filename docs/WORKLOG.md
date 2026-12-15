@@ -100,3 +100,10 @@ The existing V14 V4 project structure is retained: eight 64-step tracks and eigh
 - GitHub Actions run [#6](https://github.com/glitch1981-cmyk/fm1_open/actions/runs/49493641688) completed with `success` at `ba7f2663`.
 - Passed: LEAF adapter compile, five-Drum-engine host render smoke test, scheduler queue compile and FIFO/overflow/wrap/frame-clock smoke test.
 - Scope: Ubuntu host GCC only. It does not prove PI32 toolchain compatibility, real-time deadline headroom, final SRAM/ROM usage or actual FM-1 audio output.
+
+
+## DSP render orchestration
+
+- Separated the five-voice Drum engine from the shared audio-event consumer.
+- Added a central DSP block renderer so Drum and Bass engines can share one timestamped event queue and one Q23 mix point.
+- Current orchestrator dispatches Drum triggers and panic; Bass dispatch is added in the next stage.

@@ -1,5 +1,5 @@
 #include "dsp/leaf_adapter.h"
-#include "dsp/techno_drum_engine.h"
+#include "dsp/techno_dsp.h"
 #include "dsp/techno_event_queue.h"
 #include "fm1_block.h"
 
@@ -14,7 +14,7 @@ int main(void)
         return 1;
     }
 
-    if (techno_drum_engine_init() != 0) {
+    if (techno_dsp_init() != 0) {
         fprintf(stderr, "Drum engine init failed; LEAF pool %u/%u\n",
                 techno_leaf_pool_used(), techno_leaf_pool_size());
         return 2;
@@ -46,7 +46,7 @@ int main(void)
     }
 
     int32_t block[FM1_BLOCK_WORDS] = {0};
-    techno_drum_engine_render_q23(block, FM1_BLOCK_FRAMES, 0U);
+    techno_dsp_render_q23(block, FM1_BLOCK_FRAMES, 0U);
 
     int64_t peak = 0;
     for (unsigned i = 0; i < FM1_BLOCK_WORDS; ++i) {

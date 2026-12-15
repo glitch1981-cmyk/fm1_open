@@ -4,7 +4,7 @@
 #include "version.h"
 #include "dsp/leaf_adapter.h"
 #include "dsp/techno_event_queue.h"
-#include "dsp/techno_drum_engine.h"
+#include "dsp/techno_dsp.h"
 #include "fm1_engine_control.h"
 #include <string.h>
 enum {
@@ -1829,8 +1829,8 @@ void groove_screen_init(void)
     if (techno_leaf_init(FM1_SAMPLE_RATE) != 0) {
         notice = "LEAF INIT FAILED";
         notice_until = fm1_millis() + 3000U;
-    } else if (techno_drum_engine_init() != 0) {
-        notice = "DRUM INIT FAILED";
+    } else if (techno_dsp_init() != 0) {
+        notice = "DSP INIT FAILED";
         notice_until = fm1_millis() + 3000U;
     }
     for (unsigned key = 0; key < 41; ++key) fm1_led_set(key, 0);

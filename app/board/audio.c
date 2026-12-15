@@ -3,7 +3,7 @@
 #include "fm1_gpio.h"
 #include "fm1_engine_control.h"
 #include "audio_output.h"
-#include "dsp/techno_drum_engine.h"
+#include "dsp/techno_dsp.h"
 #include "dsp/techno_clock.h"
 #include <string.h>
 
@@ -46,7 +46,7 @@ FM1_AUDIO_CODE __attribute__((interrupt(""))) void fm1_audio_irq(void)
         ++statistics.overruns;
         return;
     }
-    techno_drum_engine_render_q23(rendered, FM1_BLOCK_FRAMES, techno_audio_clock_read());
+    techno_dsp_render_q23(rendered, FM1_BLOCK_FRAMES, techno_audio_clock_read());
     fm1_output_mix(rendered);
     techno_audio_clock_advance(FM1_BLOCK_FRAMES);
     uint32_t flags = fm1_audio_irq_save();

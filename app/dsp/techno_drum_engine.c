@@ -2,7 +2,6 @@
 #include "techno_drum_engine.h"
 #include "leaf_adapter.h"
 #include "techno_event_queue.h"
-#include "fm1_block.h"
 #include "../../third_party/LEAF/leaf/leaf.h"
 
 #include <math.h>
@@ -414,11 +413,9 @@ static Lfloat render_voice_sample(struct drum_voice *voice,
     return sample;
 }
 
-void techno_drum_engine_render_q23(int32_t *output, unsigned frames,
-                                   uint32_t block_start_frame)
+void techno_drum_engine_apply_block(void)
 {
-    if (!drum_ready || !output || !frames || frames > FM1_BLOCK_FRAMES) return;
-
+    if (!drum_ready) return;
     for (unsigned track = 0; track < TECHNO_DRUM_TRACKS; ++track) {
         struct drum_voice *voice = &voices[track];
         uint8_t changed = 0U;
@@ -438,37 +435,25 @@ void techno_drum_engine_render_q23(int32_t *output, unsigned frames,
             tSVF_setFreqAndQ(voice->filter, cutoff, p->resonance);
         }
     }
+}
 
-    struct techno_event next_event;
-    int have_event = techno_event_queue_peek(&techno_audio_event_queue, &next_event);
-    for (unsigned i = 0; i < frames; ++i) {
-        uint32_t frame = block_start_frame + i;
-        while (have_event == 1 && !techno_frame_before(frame, next_event.frame)) {
-            struct techno_event event;
-            (void)techno_event_queue_pop(&techno_audio_event_queue, &event);
-            if (event.type == TECHNO_EVENT_DRUM_TRIGGER && event.track < TECHNO_DRUM_TRACKS)
-                techno_drum_engine_trigger(event.track, event.velocity, event.flags);
-            else if (event.type == TECHNO_EVENT_PANIC) {
-                for (unsigned track = 0; track < TECHNO_DRUM_TRACKS; ++track) {
-                    voices[track].active = 0U;
-                    tExpSmooth_setDest(voices[track].gain_smooth, 0.0f);
-                }
-            }
-            have_event = techno_event_queue_peek(&techno_audio_event_queue, &next_event);
-        }
+void techno_drum_engine_render_sample(Lfloat *left, Lfloat *right)
+{
+    if (!drum_ready || !left || !right) return;
+    for (unsigned track = 0; track < TECHNO_DRUM_TRACKS; ++track) {
+        struct drum_voice *voice = &voices[track];
+        const struct drum_params *p = &voice->params[voice->active_params];
+        Lfloat sample = render_voice_sample(voice, p);
+        *left += sample * p->pan_left;
+        *right += sample * p->pan_right;
+    }
+}
 
-        Lfloat left = 0.0f, right = 0.0f;
-        for (unsigned track = 0; track < TECHNO_DRUM_TRACKS; ++track) {
-            struct drum_voice *voice = &voices[track];
-            const struct drum_params *p = &voice->params[voice->active_params];
-            Lfloat sample = render_voice_sample(voice, p);
-            left += sample * p->pan_left;
-            right += sample * p->pan_right;
-        }
-
-        int32_t left_q23 = (int32_t)(left * 8388607.0f);
-        int32_t right_q23 = (int32_t)(right * 8388607.0f);
-        output[i * 2U] += left_q23;
-        output[i * 2U + 1U] += right_q23;
+void techno_drum_engine_panic(void)
+{
+    if (!drum_ready) return;
+    for (unsigned track = 0; track < TECHNO_DRUM_TRACKS; ++track) {
+        voices[track].active = 0U;
+        tExpSmooth_setDest(voices[track].gain_smooth, 0.0f);
     }
 }

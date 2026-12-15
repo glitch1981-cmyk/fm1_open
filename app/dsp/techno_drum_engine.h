@@ -12,7 +12,8 @@ void techno_drum_engine_default_params(uint8_t params[TECHNO_DRUM_PARAM_BYTES]);
 int techno_drum_engine_set_params(unsigned track,
                                   const uint8_t params[TECHNO_DRUM_PARAM_BYTES]);
 void techno_drum_engine_trigger(unsigned track, uint8_t velocity, uint8_t flags);
-void techno_drum_engine_render_q23(int32_t *q23_stereo, unsigned frames,
-                                   uint32_t block_start_frame);
+void techno_drum_engine_apply_block(void);
+void techno_drum_engine_render_sample(float *left, float *right);
+void techno_drum_engine_panic(void);
 
 #endif
