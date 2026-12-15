@@ -14,15 +14,13 @@ int main(void)
         return 1;
     }
 
-    uint32_t used = techno_leaf_pool_used();
-    uint32_t size = techno_leaf_pool_size();
-    if (!used || used > size) {
+    if (!techno_leaf_pool_used() || techno_leaf_pool_used() > techno_leaf_pool_size()) {
         fprintf(stderr, "Invalid LEAF pool accounting: %u/%u\n", used, size);
         return 2;
     }
 
     if (techno_drum_engine_init() != 0) {
-        fprintf(stderr, "Drum engine init failed; LEAF pool %u/%u\\n",
+        fprintf(stderr, "Drum engine init failed; LEAF pool %u/%u\n",
                 techno_leaf_pool_used(), techno_leaf_pool_size());
         return 4;
     }

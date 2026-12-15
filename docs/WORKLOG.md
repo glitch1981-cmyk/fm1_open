@@ -74,3 +74,10 @@ The existing V14 V4 project structure is retained: eight 64-step tracks and eigh
 - Connected the audio-frame event queue to the Drum renderer; timestamped triggers are applied at their sample offset inside the 128-frame block.
 - Added a host smoke-test path for five simultaneous Drum tracks. This source test is not yet executed by CI or verified on FM-1 hardware.
 - Increased the provisional LEAF object pool to 8 KiB. The measured high-water value must come from the host smoke output and then the target link/runtime measurements; this is not a final memory budget.
+
+
+## Drum engine refinement
+
+- Added noise-colour shaping, pulse phase reset, ring modulation in Hybrid mode and explicit output routing modes.
+- Reduced audio-block queue polling to one cached head event when no event is due; filter coefficient updates are skipped for inactive voices.
+- The host smoke test now checks the five-engine mix and reports the post-initialization LEAF pool high-water value. It still has no executed CI or FM-1 result.

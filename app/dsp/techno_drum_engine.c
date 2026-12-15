@@ -47,6 +47,10 @@ struct drum_params {
     Lfloat accent_amount;
     Lfloat velocity_sens;
     Lfloat burst_decay_coeff;
+    Lfloat noise_color_coeff;
+    Lfloat ring_mod;
+    uint8_t noise_highpass;
+    uint8_t output_mode;
     uint32_t burst_spacing;
 };
 
@@ -70,6 +74,7 @@ struct drum_voice {
     Lfloat filter_env;
     Lfloat transient_env;
     Lfloat burst_env;
+    Lfloat noise_lowpass;
 };
 
 static struct drum_voice voices[TECHNO_DRUM_TRACKS];
@@ -119,25 +124,25 @@ static void decode_params(struct drum_params *out,
     out->base_hz = map_log(raw[P_TUNE], 24.0f, 1200.0f);
     {
         Lfloat decay = map_log(raw[P_DECAY], 0.025f, 4.0f);
-        out->decay_coeff = expf(-1.0f / (decay * (Lfloat)drum_sample_rate));
+        out->decay_coeff = expf(-10.0f / (decay * (Lfloat)drum_sample_rate));
     }
     {
         Lfloat attack = raw[P_ATTACK] ? map_log(raw[P_ATTACK], 0.0005f, 0.05f) : 0.0f;
         out->attack_samples = attack * (Lfloat)drum_sample_rate;
         out->attack_coeff = attack > 0.0f
-            ? 1.0f - expf(-1.0f / (attack * (Lfloat)drum_sample_rate)) : 1.0f;
+            ? 1.0f - expf(-5.0f / (attack * (Lfloat)drum_sample_rate)) : 1.0f;
     }
     out->pitch_amount = map_unit(raw[P_PITCH_ENV]) * 5.0f;
     {
         Lfloat time = map_log(raw[P_PITCH_DECAY], 0.005f, 0.5f);
-        out->pitch_decay_coeff = expf(-1.0f / (time * (Lfloat)drum_sample_rate));
+        out->pitch_decay_coeff = expf(-4.0f / (time * (Lfloat)drum_sample_rate));
     }
     out->cutoff_hz = map_log(raw[P_FILTER_CUTOFF], 35.0f, 18000.0f);
     out->resonance = 0.5f + map_unit(raw[P_FILTER_RESONANCE]) * 7.5f;
     out->filter_env_amount = map_unit(raw[P_FILTER_ENV]) * 4.0f;
     {
         Lfloat time = map_log(raw[P_FILTER_DECAY], 0.01f, 2.0f);
-        out->filter_decay_coeff = expf(-1.0f / (time * (Lfloat)drum_sample_rate));
+        out->filter_decay_coeff = expf(-4.0f / (time * (Lfloat)drum_sample_rate));
     }
     out->tone = map_unit(raw[P_TONE]);
     out->noise = map_unit(raw[P_NOISE]);
@@ -156,7 +161,25 @@ static void decode_params(struct drum_params *out,
     out->level = map_unit(raw[P_LEVEL]);
     out->accent_amount = map_unit(raw[P_ACCENT]) * 0.5f;
     out->velocity_sens = map_unit(raw[P_VELOCITY_SENS]);
-    out->burst_decay_coeff = expf(-1.0f / (0.018f * (Lfloat)drum_sample_rate));
+    out->burst_decay_coeff = expf(-6.0f / (0.018f * (Lfloat)drum_sample_rate));
+    {
+        Lfloat noise_cutoff = map_log(raw[P_NOISE_COLOR], 45.0f, 12000.0f);
+        out->noise_color_coeff = 1.0f - expf(-6.2831853f * noise_cutoff /
+                                             (Lfloat)drum_sample_rate);
+    }
+    out->noise_highpass = raw[P_NOISE_COLOR] >= 64U;
+    out->ring_mod = map_unit(raw[P_RING_MOD]);
+    out->output_mode = (uint8_t)(raw[P_OUTPUT_MODE] & 3U);
+    if (out->output_mode == 1U) {
+        out->pan_left = 0.70710678f;
+        out->pan_right = 0.70710678f;
+    } else if (out->output_mode == 2U) {
+        out->pan_left = 1.0f;
+        out->pan_right = 0.0f;
+    } else if (out->output_mode == 3U) {
+        out->pan_left = 0.0f;
+        out->pan_right = 1.0f;
+    }
     out->burst_spacing = (uint32_t)(0.012f * (Lfloat)drum_sample_rate);
 }
 
@@ -195,6 +218,7 @@ int techno_drum_engine_init(void)
         voice->filter_env = 0.0f;
         voice->transient_env = 0.0f;
         voice->burst_env = 0.0f;
+        voice->noise_lowpass = 0.0f;
     }
 
     techno_leaf_refresh_pool_stats();
@@ -238,33 +262,19 @@ void techno_drum_engine_trigger(unsigned track, uint8_t velocity, uint8_t flags)
     voice->filter_env = 1.0f;
     voice->transient_env = 1.0f;
     voice->burst_env = 0.0f;
+    voice->noise_lowpass = 0.0f;
+    if (p->raw[P_PHASE_START] >= 64U)
+        voice->pulse->phase = 0U;
     voice->burst_count = p->model == 3U ? 3U : 0U;
     voice->burst_timer = 0U;
     voice->age = 0U;
     voice->active = 1U;
-}
-
-static Lfloat oscillator_sample(struct drum_voice *voice,
-                                const struct drum_params *p,
-                                Lfloat frequency)
-{
-    Lfloat pulse, triangle, saw;
-    switch (p->wave) {
-        case 1:
-            tPBTriangle_setFreq(voice->triangle, frequency);
-            return tPBTriangle_tick(voice->triangle);
-        case 2:
-            tPBSaw_setFreq(voice->saw, frequency);
-            return tPBSaw_tick(voice->saw);
-        case 3:
-            tPBPulse_setFreq(voice->pulse, frequency);
-            tPBTriangle_setFreq(voice->triangle, frequency);
-            pulse = tPBPulse_tick(voice->pulse);
-            triangle = tPBTriangle_tick(voice->triangle);
-            return 0.5f * (pulse + triangle);
-        default:
-            tPBPulse_setFreq(voice->pulse, frequency);
-            return tPBPulse_tick(voice->pulse);
+    {
+        Lfloat cutoff = p->cutoff_hz * (1.0f + p->filter_env_amount);
+        if (cutoff < 20.0f) cutoff = 20.0f;
+        if (cutoff > 18000.0f) cutoff = 18000.0f;
+        tSVF_setFilterType(voice->filter, map_filter_type(p->filter_type));
+        tSVF_setFreqAndQ(voice->filter, cutoff, p->resonance);
     }
 }
 
@@ -281,6 +291,12 @@ static Lfloat render_voice_sample(struct drum_voice *voice,
     Lfloat pulse = 0.0f, triangle = 0.0f, saw = 0.0f;
     Lfloat tonal = 0.0f, noise = 0.0f, metallic = 0.0f, sub = 0.0f;
     Lfloat modulator = 0.0f;
+    Lfloat ring = 0.0f;
+    Lfloat noise_raw = tNoise_tick(voice->noise);
+    voice->noise_lowpass += p->noise_color_coeff *
+                            (noise_raw - voice->noise_lowpass);
+    Lfloat colored_noise = p->noise_highpass
+        ? noise_raw - voice->noise_lowpass : voice->noise_lowpass;
 
     switch (p->model) {
         case 0: /* Tonal kick */
@@ -291,7 +307,7 @@ static Lfloat render_voice_sample(struct drum_voice *voice,
             triangle = tPBTriangle_tick(voice->triangle);
             sub = tPBSaw_tick(voice->saw);
             tonal = 0.65f * pulse + 0.35f * triangle;
-            noise = tNoise_tick(voice->noise) * voice->transient_env;
+            noise = colored_noise * voice->transient_env;
             break;
         case 1: /* Tuned tom */
             tPBTriangle_setFreq(voice->triangle, frequency);
@@ -299,7 +315,7 @@ static Lfloat render_voice_sample(struct drum_voice *voice,
             triangle = tPBTriangle_tick(voice->triangle);
             pulse = tPBPulse_tick(voice->pulse);
             tonal = 0.8f * triangle + 0.2f * pulse;
-            noise = 0.05f * tNoise_tick(voice->noise) * voice->transient_env;
+            noise = 0.05f * colored_noise * voice->transient_env;
             break;
         case 2: /* Snare */
             tPBTriangle_setFreq(voice->triangle, frequency);
@@ -307,9 +323,10 @@ static Lfloat render_voice_sample(struct drum_voice *voice,
             triangle = tPBTriangle_tick(voice->triangle);
             pulse = tPBPulse_tick(voice->pulse);
             tonal = 0.45f * triangle + 0.15f * pulse;
-            noise = tNoise_tick(voice->noise) * voice->transient_env;
+            noise = colored_noise * voice->transient_env;
             break;
         case 3: /* Clap: three noise bursts */
+            tPBPulse_setFreq(voice->pulse, frequency);
             pulse = tPBPulse_tick(voice->pulse);
             if (voice->burst_count && voice->burst_timer == 0U) {
                 voice->burst_env = 1.0f;
@@ -320,12 +337,12 @@ static Lfloat render_voice_sample(struct drum_voice *voice,
             }
             voice->burst_env *= p->burst_decay_coeff;
             tonal = 0.12f * pulse;
-            noise = tNoise_tick(voice->noise) * voice->burst_env;
+            noise = colored_noise * voice->burst_env;
             break;
         case 4: /* Hat / cymbal */
             tPBSaw_setFreq(voice->saw, frequency * 3.7f);
             saw = tPBSaw_tick(voice->saw);
-            noise = tNoise_tick(voice->noise);
+            noise = colored_noise;
             metallic = saw;
             break;
         case 5: /* Metallic inharmonic stack */
@@ -337,7 +354,7 @@ static Lfloat render_voice_sample(struct drum_voice *voice,
             saw = tPBSaw_tick(voice->saw);
             tonal = 0.25f * pulse + 0.35f * triangle + 0.25f * saw;
             metallic = 0.15f * (triangle + saw);
-            noise = 0.08f * tNoise_tick(voice->noise);
+            noise = 0.08f * colored_noise;
             break;
         case 6: /* FM percussion */
             tPBSaw_setFreq(voice->saw, frequency * p->fm_ratio);
@@ -356,13 +373,14 @@ static Lfloat render_voice_sample(struct drum_voice *voice,
             saw = tPBSaw_tick(voice->saw);
             tonal = 0.4f * pulse + 0.3f * triangle;
             metallic = 0.3f * saw;
-            noise = tNoise_tick(voice->noise);
+            noise = colored_noise;
+            ring = pulse * saw;
             break;
     }
 
     Lfloat sample = tonal * p->tone + noise * p->noise +
                     triangle * p->body + metallic * p->metal +
-                    sub * p->sub + noise * p->transient;
+                    sub * p->sub + noise * p->transient + ring * p->ring_mod;
     sample *= 0.25f;
 
     Lfloat gain = tExpSmooth_tick(voice->gain_smooth);
@@ -406,18 +424,20 @@ void techno_drum_engine_render_q23(int32_t *output, unsigned frames,
             voice->pending_valid = 0U;
         }
         const struct drum_params *p = &voice->params[voice->active_params];
-        Lfloat cutoff = p->cutoff_hz * (1.0f + voice->filter_env * p->filter_env_amount);
-        if (cutoff < 20.0f) cutoff = 20.0f;
-        if (cutoff > 18000.0f) cutoff = 18000.0f;
-        tSVF_setFilterType(voice->filter, map_filter_type(p->filter_type));
-        tSVF_setFreqAndQ(voice->filter, cutoff, p->resonance);
+        if (voice->active) {
+            Lfloat cutoff = p->cutoff_hz * (1.0f + voice->filter_env * p->filter_env_amount);
+            if (cutoff < 20.0f) cutoff = 20.0f;
+            if (cutoff > 18000.0f) cutoff = 18000.0f;
+            tSVF_setFreqAndQ(voice->filter, cutoff, p->resonance);
+        }
     }
 
+    struct techno_event next_event;
+    int have_event = techno_event_queue_peek(&techno_audio_event_queue, &next_event);
     for (unsigned i = 0; i < frames; ++i) {
         uint32_t frame = block_start_frame + i;
-        struct techno_event event;
-        while (techno_event_queue_peek(&techno_audio_event_queue, &event) == 1 &&
-               !techno_frame_before(frame, event.frame)) {
+        while (have_event == 1 && !techno_frame_before(frame, next_event.frame)) {
+            struct techno_event event;
             (void)techno_event_queue_pop(&techno_audio_event_queue, &event);
             if (event.type == TECHNO_EVENT_DRUM_TRIGGER && event.track < TECHNO_DRUM_TRACKS)
                 techno_drum_engine_trigger(event.track, event.velocity, event.flags);
@@ -425,6 +445,7 @@ void techno_drum_engine_render_q23(int32_t *output, unsigned frames,
                 for (unsigned track = 0; track < TECHNO_DRUM_TRACKS; ++track)
                     voices[track].active = 0U;
             }
+            have_event = techno_event_queue_peek(&techno_audio_event_queue, &next_event);
         }
 
         Lfloat left = 0.0f, right = 0.0f;
