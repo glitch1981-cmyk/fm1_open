@@ -77,3 +77,9 @@ Keep the existing V14 Flash allocation intact. Store workstation projects in the
 5. Run worst-case five-Drum + Bass + DX7 + FX load; inspect `fm1_audio_stats` overruns and peak ticks.
 6. Verify output headroom, no clicks on parameter changes, MIDI routing, USB/Bluetooth mixing and master level.
 7. Test on a physical FM-1. A successful host build or source audit is not a hardware test.
+
+## Build integration constraint
+
+The official `sdk/Build.ps1` is itself listed in `sdk/manifest.json`; changing it would invalidate the V14 SDK integrity check. Do not edit the SDK script or manifest. The build script already compiles application C files recursively under `app/` (excluding the existing `app/synth/` subtree). LEAF will therefore be compiled through small application wrapper translation units under `app/dsp/` that include selected C sources from the pinned `third_party/LEAF` submodule. This preserves the official SDK payload and lets the existing build identity hash the application wrappers. The dependency commit remains fixed by the Git submodule pointer and a matching project-side revision marker.
+
+The firmware source-distribution step must include the pinned submodule contents; a plain GitHub source archive does not guarantee that submodule files are present. Local builds must initialize the submodule before invoking the official V14 build script.
