@@ -1,4 +1,6 @@
 #include "dsp/leaf_adapter.h"
+#include "dsp/techno_drum_engine.h"
+#include "dsp/techno_event_queue.h"
 #include "fm1_block.h"
 
 #include <stdint.h>
@@ -19,9 +21,31 @@ int main(void)
         return 2;
     }
 
+    if (techno_drum_engine_init() != 0) {
+        fprintf(stderr, "Drum engine init failed; LEAF pool %u/%u\\n",
+                techno_leaf_pool_used(), techno_leaf_pool_size());
+        return 4;
+    }
+
+    techno_event_queue_init(&techno_audio_event_queue);
+    for (unsigned track = 0; track < TECHNO_DRUM_TRACKS; ++track) {
+        uint8_t params[TECHNO_DRUM_PARAM_BYTES];
+        techno_drum_engine_default_params(params);
+        params[0] = (uint8_t)track; /* Exercise five different model families. */
+        if (techno_drum_engine_set_params(track, params) != 0) return 5;
+        struct techno_event event = {
+            .frame = track * 24U,
+            .type = TECHNO_EVENT_DRUM_TRIGGER,
+            .track = (uint8_t)track,
+            .note = 0U,
+            .velocity = 112U,
+            .flags = (uint8_t)(track == 0U ? TECHNO_EVENT_ACCENT : 0U)
+        };
+        if (techno_event_queue_push(&techno_audio_event_queue, &event) != 1) return 6;
+    }
+
     int32_t block[FM1_BLOCK_WORDS] = {0};
-    techno_leaf_test_enable(1);
-    techno_leaf_render_test(block, FM1_BLOCK_FRAMES);
+    techno_drum_engine_render_q23(block, FM1_BLOCK_FRAMES, 0U);
 
     int64_t peak = 0;
     for (unsigned i = 0; i < FM1_BLOCK_WORDS; ++i) {

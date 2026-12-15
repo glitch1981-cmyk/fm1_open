@@ -66,3 +66,11 @@ The existing V14 V4 project structure is retained: eight 64-step tracks and eigh
 ## Sound-engine specification stage
 
 - Drafted the common 32-control universal Drum schema, 303-style LEAF Bass schema and shared FX bus candidate inventory. These are implementation specifications, not yet validated DSP behavior or final CPU/resource measurements.
+
+
+## First universal Drum engine implementation
+
+- Added five identical, independent LEAF Drum engine instances with selectable model families and a common 32-byte 0–127 parameter contract.
+- Connected the audio-frame event queue to the Drum renderer; timestamped triggers are applied at their sample offset inside the 128-frame block.
+- Added a host smoke-test path for five simultaneous Drum tracks. This source test is not yet executed by CI or verified on FM-1 hardware.
+- Increased the provisional LEAF object pool to 8 KiB. The measured high-water value must come from the host smoke output and then the target link/runtime measurements; this is not a final memory budget.

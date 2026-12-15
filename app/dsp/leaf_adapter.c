@@ -4,7 +4,7 @@
 #include "fm1_block.h"
 #include "../../third_party/LEAF/leaf/leaf.h"
 
-#define TECHNO_LEAF_POOL_BYTES 4096U
+#define TECHNO_LEAF_POOL_BYTES 8192U
 
 static LEAF leaf_instance;
 static char leaf_memory[TECHNO_LEAF_POOL_BYTES] __attribute__((aligned(8)));
@@ -90,6 +90,13 @@ int techno_leaf_init(uint32_t sample_rate)
 }
 
 int techno_leaf_ready(void) { return leaf_ready != 0U; }
+struct LEAF *techno_leaf_instance(void) { return &leaf_instance; }
+void techno_leaf_refresh_pool_stats(void)
+{
+    if (!leaf_ready) return;
+    pool_used_bytes = (uint32_t)leaf_pool_get_used(&leaf_instance);
+    pool_size_bytes = (uint32_t)leaf_pool_get_size(&leaf_instance);
+}
 int techno_leaf_init_status(void) { return init_status; }
 uint32_t techno_leaf_pool_used(void) { return pool_used_bytes; }
 uint32_t techno_leaf_pool_size(void) { return pool_size_bytes; }
