@@ -281,7 +281,10 @@ void techno_drum_engine_trigger(unsigned track, uint8_t velocity, uint8_t flags)
 static Lfloat render_voice_sample(struct drum_voice *voice,
                                   const struct drum_params *p)
 {
-    if (!voice->active) return 0.0f;
+    if (!voice->active) {
+        (void)tExpSmooth_tick(voice->gain_smooth);
+        return 0.0f;
+    }
 
     Lfloat pitch = 1.0f + voice->pitch_env * p->pitch_amount;
     Lfloat frequency = p->base_hz * pitch;
@@ -362,7 +365,7 @@ static Lfloat render_voice_sample(struct drum_voice *voice,
             tPBPulse_setFreq(voice->pulse,
                              frequency * (1.0f + p->fm_amount * modulator));
             tonal = tPBPulse_tick(voice->pulse);
-            noise = 0.08f * tNoise_tick(voice->noise);
+            noise = 0.08f * colored_noise;
             break;
         default: /* Hybrid / custom */
             tPBPulse_setFreq(voice->pulse, frequency);
@@ -446,8 +449,10 @@ void techno_drum_engine_render_q23(int32_t *output, unsigned frames,
             if (event.type == TECHNO_EVENT_DRUM_TRIGGER && event.track < TECHNO_DRUM_TRACKS)
                 techno_drum_engine_trigger(event.track, event.velocity, event.flags);
             else if (event.type == TECHNO_EVENT_PANIC) {
-                for (unsigned track = 0; track < TECHNO_DRUM_TRACKS; ++track)
+                for (unsigned track = 0; track < TECHNO_DRUM_TRACKS; ++track) {
                     voices[track].active = 0U;
+                    tExpSmooth_setDest(voices[track].gain_smooth, 0.0f);
+                }
             }
             have_event = techno_event_queue_peek(&techno_audio_event_queue, &next_event);
         }
@@ -455,7 +460,6 @@ void techno_drum_engine_render_q23(int32_t *output, unsigned frames,
         Lfloat left = 0.0f, right = 0.0f;
         for (unsigned track = 0; track < TECHNO_DRUM_TRACKS; ++track) {
             struct drum_voice *voice = &voices[track];
-            if (!voice->active) continue;
             const struct drum_params *p = &voice->params[voice->active_params];
             Lfloat sample = render_voice_sample(voice, p);
             left += sample * p->pan_left;

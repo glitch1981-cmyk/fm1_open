@@ -87,3 +87,9 @@ The existing V14 V4 project structure is retained: eight 64-step tracks and eigh
 
 - Corrected the smoke test to report the post-Drum pool high-water value, verify all five model triggers are consumed and reject invalid output ranges.
 - Updated the block-start filter application so parameter changes also update filter type for already-active voices.
+
+
+## Drum engine audio-path refinement
+
+- Applied the noise-colour stage consistently across the FM model.
+- Kept the per-track gain smoother running while voices are idle and reset its target on panic, avoiding stale gain state on the next trigger.
