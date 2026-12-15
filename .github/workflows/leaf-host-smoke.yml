@@ -1,0 +1,31 @@
+name: LEAF host smoke
+
+on:
+  push:
+    branches: [techno-workstation-v14]
+    paths:
+      - 'app/dsp/**'
+      - 'third_party/LEAF'
+      - 'tests/leaf_smoke.c'
+      - '.github/workflows/leaf-host-smoke.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  leaf-host-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Compile pinned LEAF adapter
+        run: |
+          mkdir -p build/leaf-host
+          gcc -std=c11 -O2 -flto -ffunction-sections -fdata-sections \
+            -I sdk/include -I app -I third_party/LEAF/leaf \
+            tests/leaf_smoke.c app/dsp/leaf_adapter.c app/dsp/leaf_sources/*.c \
+            -Wl,--gc-sections -lm -o build/leaf-host/leaf-smoke
+      - name: Run LEAF smoke test
+        run: build/leaf-host/leaf-smoke
